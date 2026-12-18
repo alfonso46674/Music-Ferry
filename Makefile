@@ -1,4 +1,5 @@
-.PHONY: help build clean test lint format typecheck check install install-dev install-release install-pipx install-pipx-dev venv runtime-venv
+.PHONY: help build clean test lint format typecheck check install install-dev install-release install-pipx install-pipx-dev venv runtime-venv \
+        verify image image-check images-list
 
 SYS_PYTHON ?= python3
 VENV ?= .venv
@@ -52,3 +53,32 @@ install-release: build runtime-venv
 
 clean:
 	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache
+
+# ── Jenkins build contract ────────────────────────────────────────────────────
+# Used by the homelab Jenkins jobs music-ferry-build / music-ferry-deploy:
+#   verify       tests (gating) and mypy (report only), like CI (Mac mini test agent)
+#   image        builds homelab/music-ferry-web:$(TAG)
+#   image-check  starts that image in a throwaway stack and waits for health
+#   images-list  the image repositories a deploy needs, one per line
+
+CHECK_COMPOSE = TAG=$(TAG) docker compose -p music-ferry-check -f compose.check.yaml
+
+verify: venv
+	$(VENV_PIP) install -q -e ".[dev]"
+	$(VENV_PYTHON) -m pytest -v --tb=short
+	-$(VENV_PYTHON) -m mypy $(PACKAGE_DIR) --ignore-missing-imports
+
+image:
+	@test -n "$(TAG)" || { echo "TAG is required, e.g. make image TAG=dev" >&2; exit 1; }
+	docker build --pull --build-arg INSTALL_PLAYWRIGHT=false --label homelab.app=music-ferry \
+		-t homelab/music-ferry-web:$(TAG) .
+
+image-check:
+	@test -n "$(TAG)" || { echo "TAG is required, e.g. make image-check TAG=dev" >&2; exit 1; }
+	@$(CHECK_COMPOSE) up -d --wait --wait-timeout 120; rc=$$?; \
+	if [ $$rc -ne 0 ]; then $(CHECK_COMPOSE) logs --no-color --tail 50; fi; \
+	$(CHECK_COMPOSE) down -v; \
+	exit $$rc
+
+images-list:
+	@echo homelab/music-ferry-web

@@ -1,0 +1,38 @@
+# Throwaway stack used by `make image-check TAG=<tag>` (Jenkins music-ferry-build): starts the
+# freshly built image and waits for its health check. No published ports, no container_name,
+# no media binds, a throwaway tmpfs as the data folder (owned by the image's ferry user, uid 1000)
+# and a minimal config with every source disabled, so nothing syncs. The config sits outside the
+# tmpfs (which would hide it), so the command is the image's CMD plus `-c`.
+services:
+  web:
+    image: homelab/music-ferry-web:${TAG:?set TAG}
+    tmpfs:
+      - /home/ferry/.music-ferry:uid=1000,gid=1000
+    configs:
+      - source: check_config
+        target: /etc/music-ferry-check/config.yaml
+    command: ["music-ferry", "-c", "/etc/music-ferry-check/config.yaml", "serve", "--host", "0.0.0.0", "--port", "4444"]
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:4444/api/v1/health', timeout=8).read()",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 6
+      start_period: 15s
+    mem_limit: 256m
+    cpus: 0.5
+
+configs:
+  check_config:
+    content: |
+      spotify:
+        enabled: false
+      youtube:
+        enabled: false

@@ -42,8 +42,11 @@ cp .env.docker.example .env.docker
 #    - HOST_MEDIA_DIR and HOST_RUN_MEDIA_DIR if needed
 
 # 3) Start the web container
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
+
+The image is `homelab/music-ferry-web:${TAG}` and `TAG` is required: use `dev` for local builds.
+The homelab Jenkins jobs build it with the full commit SHA (see "Jenkins build contract" in the Makefile).
 
 Open `http://localhost:4444` and configure automatic sync schedule in the web UI.
 
@@ -51,13 +54,13 @@ Open `http://localhost:4444` and configure automatic sync schedule in the web UI
 
 ```bash
 # Pull latest code first, then rebuild/restart
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
 
 ### Stop
 
 ```bash
-docker compose --env-file .env.docker down
+TAG=dev docker compose --env-file .env.docker down
 ```
 
 ### Local Development (optional)
@@ -253,7 +256,7 @@ The `serve` command starts a web dashboard with:
 
 ```bash
 # Start/rebuild the web UI container
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
 
 See [docs/web-ui.md](docs/web-ui.md) for full documentation including API reference, reverse proxy setup, and Prometheus configuration.
@@ -313,7 +316,7 @@ paths:
 **4) Start the container:**
 
 ```bash
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
 
 **5) Configure automatic sync schedule in UI:**
@@ -403,7 +406,7 @@ sudo ufw allow in on br-f3b096331aab proto tcp \
 Apply changes:
 
 ```bash
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
 
 Security note: helper unmount is restricted to one path only (from

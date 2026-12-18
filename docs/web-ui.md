@@ -8,7 +8,7 @@ To run web UI + API in Docker:
 
 ```bash
 cp .env.docker.example .env.docker
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
 
 The dashboard will be available at `http://127.0.0.1:4444`.
@@ -108,16 +108,16 @@ The web UI has **no authentication** - it's designed to be accessed only from tr
 
 ```bash
 # Start or rebuild
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 
 # View logs
-docker compose --env-file .env.docker logs -f web
+TAG=dev docker compose --env-file .env.docker logs -f web
 
 # Check status
-docker compose --env-file .env.docker ps
+TAG=dev docker compose --env-file .env.docker ps
 
 # Stop
-docker compose --env-file .env.docker down
+TAG=dev docker compose --env-file .env.docker down
 ```
 
 ### Host Safe-Unplug Helper (Optional, Recommended)
@@ -178,7 +178,7 @@ sudo ufw allow in on br-f3b096331aab proto tcp \
 4. Rebuild web container:
 
 ```bash
-docker compose --env-file .env.docker up -d --build
+TAG=dev docker compose --env-file .env.docker up -d --build
 ```
 
 ### Reverse Proxy (Caddy)
