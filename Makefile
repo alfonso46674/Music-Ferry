@@ -70,7 +70,7 @@ verify: venv
 
 image:
 	@test -n "$(TAG)" || { echo "TAG is required, e.g. make image TAG=dev" >&2; exit 1; }
-	docker build --build-arg INSTALL_PLAYWRIGHT=false --label homelab.app=music-ferry \
+	docker build --pull --build-arg INSTALL_PLAYWRIGHT=false --label homelab.app=music-ferry \
 		-t homelab/music-ferry-web:$(TAG) .
 
 image-check:
