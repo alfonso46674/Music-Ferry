@@ -1,8 +1,11 @@
 # Music Ferry Docker Compose
 #
 # Usage:
-#   docker compose --env-file .env.docker up -d --build
-#   docker compose --env-file .env.docker logs -f web
+#   TAG=dev docker compose --env-file .env.docker up -d --build
+#   TAG=dev docker compose --env-file .env.docker logs -f web
+#
+# The image is homelab/music-ferry-web:${TAG}. TAG is required: use dev for local
+# builds; the homelab Jenkins jobs use the full commit SHA (make image TAG=<sha>).
 #
 # Notes:
 # - Sync scheduling now runs inside the web app and is configurable in the UI.
@@ -12,6 +15,7 @@
 
 services:
   web:
+    image: homelab/music-ferry-web:${TAG:?set TAG (use TAG=dev for local builds)}
     build:
       context: .
       args:

@@ -1,0 +1,27 @@
+# Throwaway stack used by `make image-check TAG=<tag>` (Jenkins music-ferry-build): starts the
+# freshly built image and waits for its health check. No published ports, no container_name,
+# no media binds, and a throwaway data volume (removed with `down -v`).
+services:
+  web:
+    image: homelab/music-ferry-web:${TAG:?set TAG}
+    volumes:
+      - check_data:/home/ferry/.music-ferry
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:4444/api/v1/health', timeout=8).read()",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 6
+      start_period: 15s
+    mem_limit: 256m
+    cpus: 0.5
+
+volumes:
+  check_data:
